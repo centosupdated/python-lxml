@@ -109,9 +109,9 @@ export WITH_CYTHON=true
 
 
 %changelog
-* Wed Apr 03 2019 Tomas Orsava <torsava@redhat.com> - 4.2.3-3
-- Bumping due to problems with modular RPM upgrade path (#1695587)
-- Related: rhbz#1693974
+* Thu Apr 25 2019 Tomas Orsava <torsava@redhat.com> - 4.2.3-3
+- Bumping due to problems with modular RPM upgrade path
+- Resolves: rhbz#1695587
 
 * Sun Oct 14 2018 Tomas Orsava <torsava@redhat.com> - 4.2.3-2
 - Conditionalize the python3 subpackage
