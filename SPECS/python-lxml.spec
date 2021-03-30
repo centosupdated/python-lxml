@@ -9,12 +9,19 @@
 
 Name:           python-%{modname}
 Version:        4.2.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        XML processing library combining libxml2/libxslt with the ElementTree API
 
 License:        BSD
 URL:            http://lxml.de
 Source0:        http://lxml.de/files/%{modname}-%{version}.tgz
+
+# Fix for CVE-2020-27783: mXSS due to the use of improper parser
+# Bugzilla: https://bugzilla.redhat.com/show_bug.cgi?id=1901633
+# Two upstream commits combined:
+#   Version 4.6.1: https://github.com/lxml/lxml/commit/89e7aad6e7ff9ecd88678ff25f885988b184b26e
+#   Version 4.6.2: https://github.com/lxml/lxml/commit/a105ab8dc262ec6735977c25c13f0bdfcdec72a7
+Patch0:         CVE-2020-27783.patch
 
 BuildRequires:  gcc
 BuildRequires:  libxml2-devel
@@ -60,7 +67,7 @@ Recommends:     python3-beautifulsoup4
 Python 3 version.
 
 %prep
-%autosetup -n %{modname}-%{version}
+%autosetup -n %{modname}-%{version} -p1
 
 %build
 export WITH_CYTHON=true
@@ -96,6 +103,10 @@ export WITH_CYTHON=true
 %{python3_sitearch}/%{modname}-*.egg-info/
 
 %changelog
+* Tue Dec 08 2020 Charalampos Stratakis <cstratak@redhat.com> - 4.2.3-2
+- Security fix for CVE-2020-27783: mXSS due to the use of improper parser
+Resolves: rhbz#1901633
+
 * Thu Aug 02 2018 Sebastian Kisela <skisela@redhat.com> - 4.2.3-1
 - New upstream release 4.2.3
 
