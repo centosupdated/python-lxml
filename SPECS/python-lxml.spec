@@ -11,12 +11,21 @@
 
 Name:           python-%{modname}
 Version:        4.2.3
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        XML processing library combining libxml2/libxslt with the ElementTree API
 
 License:        BSD
 URL:            http://lxml.de
 Source0:        http://lxml.de/files/%{modname}-%{version}.tgz
+
+# Fix for CVE-2020-27783: mXSS due to the use of improper parser
+# Bugzilla: https://bugzilla.redhat.com/show_bug.cgi?id=1901633
+# Two upstream commits combined:
+#   Version 4.6.1: https://github.com/lxml/lxml/commit/89e7aad6e7ff9ecd88678ff25f885988b184b26e
+#   Version 4.6.2: https://github.com/lxml/lxml/commit/a105ab8dc262ec6735977c25c13f0bdfcdec72a7
+# + one workaround for Python2, where `re.ASCII` is the default mode
+#   https://github.com/lxml/lxml/commit/4cb57362deb23bca0f70f41ab1efa13390fcdbb1
+Patch0:         CVE-2020-27783.patch
 
 BuildRequires:  gcc
 BuildRequires:  libxml2-devel
@@ -64,7 +73,7 @@ Python 3 version.
 %endif # with python3
 
 %prep
-%autosetup -n %{modname}-%{version}
+%autosetup -n %{modname}-%{version} -p1
 
 %build
 export WITH_CYTHON=true
@@ -109,6 +118,10 @@ export WITH_CYTHON=true
 
 
 %changelog
+* Tue Dec 08 2020 Charalampos Stratakis <cstratak@redhat.com> - 4.2.3-4
+- Security fix for CVE-2020-27783: mXSS due to the use of improper parser
+Resolves: rhbz#1901633
+
 * Thu Apr 25 2019 Tomas Orsava <torsava@redhat.com> - 4.2.3-3
 - Bumping due to problems with modular RPM upgrade path
 - Resolves: rhbz#1695587
