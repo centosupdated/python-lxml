@@ -11,7 +11,7 @@
 
 Name:           python-%{modname}
 Version:        4.2.3
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        XML processing library combining libxml2/libxslt with the ElementTree API
 
 License:        BSD
@@ -26,6 +26,11 @@ Source0:        http://lxml.de/files/%{modname}-%{version}.tgz
 # + one workaround for Python2, where `re.ASCII` is the default mode
 #   https://github.com/lxml/lxml/commit/4cb57362deb23bca0f70f41ab1efa13390fcdbb1
 Patch0:         CVE-2020-27783.patch
+
+# Fix for CVE-2021-28957: missing input sanitization
+# for formaction HTML5 attributes which may lead to XSS
+# Fixed upstream: https://github.com/lxml/lxml/commit/2d01a1ba8984e0483ce6619b972832377f208a0d
+Patch1: CVE-2021-28957.patch
 
 BuildRequires:  gcc
 BuildRequires:  libxml2-devel
@@ -118,6 +123,10 @@ export WITH_CYTHON=true
 
 
 %changelog
+* Wed Mar 24 2021 Charalampos Stratakis <cstratak@redhat.com> - 4.2.3-5
+- Security fix for CVE-2021-28957
+Resolves: rhbz#1941534
+
 * Tue Dec 08 2020 Charalampos Stratakis <cstratak@redhat.com> - 4.2.3-4
 - Security fix for CVE-2020-27783: mXSS due to the use of improper parser
 Resolves: rhbz#1901633
