@@ -1,17 +1,8 @@
-%bcond_without python3
-
-%if 0%{?rhel} > 7
-# Disable python2 build by default
-%bcond_with python2
-%else
-%bcond_without python2
-%endif
-
 %global modname lxml
 
 Name:           python-%{modname}
 Version:        4.2.3
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        XML processing library combining libxml2/libxslt with the ElementTree API
 
 License:        BSD
@@ -30,7 +21,21 @@ Patch0:         CVE-2020-27783.patch
 # Fix for CVE-2021-28957: missing input sanitization
 # for formaction HTML5 attributes which may lead to XSS
 # Fixed upstream: https://github.com/lxml/lxml/commit/2d01a1ba8984e0483ce6619b972832377f208a0d
-Patch1: CVE-2021-28957.patch
+Patch1:         CVE-2021-28957.patch
+
+# Fix for CVE-2021-43818: HTML Cleaner allows crafted
+# and SVG embedded scripts to pass through
+# Fixed upstream:
+# https://github.com/lxml/lxml/commit/12fa9669007180a7bb87d990c375cf91ca5b664a
+# https://github.com/lxml/lxml/commit/f2330237440df7e8f39c3ad1b1aa8852be3b27c0
+# + the python2 specific fixes for the tests
+# https://github.com/lxml/lxml/commit/a9611ba80bc5196c1dd07a0b1964fcb603695d63
+Patch2:         CVE-2021-43818.patch
+
+# Fix the threading tests for the latest libxslt
+# Fixed upstream:
+# https://github.com/lxml/lxml/commit/acef361ca80ff9afd828d91c98ea91c92f9d09af
+Patch3:         fix-threading-tests.patch
 
 BuildRequires:  gcc
 BuildRequires:  libxml2-devel
@@ -45,7 +50,6 @@ home page < or see our bug tracker at case you want to use the current ...
 
 %description %{_description}
 
-%if %{with python2}
 %package -n     python2-%{modname}
 Summary:        %{summary}
 BuildRequires:  python2-devel
@@ -59,70 +63,36 @@ Recommends:     python2-beautifulsoup4
 %description -n python2-%{modname} %{_description}
 
 Python 2 version.
-%endif # with python2
-
-%if %{with python3}
-%package -n     python3-%{modname}
-Summary:        %{summary}
-BuildRequires:  python3-devel
-BuildRequires:  python3-setuptools
-BuildRequires:  python3-Cython
-Recommends:     python3-cssselect
-Recommends:     python3-html5lib
-Recommends:     python3-beautifulsoup4
-%{?python_provide:%python_provide python3-%{modname}}
-
-%description -n python3-%{modname} %{_description}
-
-Python 3 version.
-%endif # with python3
 
 %prep
 %autosetup -n %{modname}-%{version} -p1
 
 %build
 export WITH_CYTHON=true
-%if %{with python2}
 %py2_build
-%endif # with python2
-%if %{with python3}
-%py3_build
-%endif # with python3
 
 %install
-%if %{with python2}
 %py2_install
-%endif # with python2
-%if %{with python3}
-%py3_install
-%endif # with python3
 
 %check
-%if %{with python2}
-%{__python2} setup.py test
-%endif # with python2
-%if %{with python3}
-%{__python3} setup.py test
-%endif # with python3
+# The tests assume inplace build, so we copy the built library to source-dir.
+# If not done that, Python can either import the tests or the extension modules, but not both.
+cp -a build/lib.linux-*-%{python2_version}/* src/
+# The options are: verbose, unit, functional
+# We need the UTF-8 locale for the tests to work properly on python2
+LANG=C.UTF-8 %{__python2} test.py -vuf
 
-%if %{with python2}
 %files -n python2-%{modname}
 %license doc/licenses/ZopePublicLicense.txt LICENSES.txt
 %doc README.rst src/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/readme.txt
 %{python2_sitearch}/%{modname}/
 %{python2_sitearch}/%{modname}-*.egg-info/
-%endif # with python2
-
-%if %{with python3}
-%files -n python3-%{modname}
-%license doc/licenses/ZopePublicLicense.txt LICENSES.txt
-%doc README.rst src/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/readme.txt
-%{python3_sitearch}/%{modname}/
-%{python3_sitearch}/%{modname}-*.egg-info/
-%endif # with python3
-
 
 %changelog
+* Thu Jan 06 2022 Charalampos Stratakis <cstratak@redhat.com> - 4.2.3-6
+- Security fix for CVE-2021-43818
+Resolves: rhbz#2032569
+
 * Wed Mar 24 2021 Charalampos Stratakis <cstratak@redhat.com> - 4.2.3-5
 - Security fix for CVE-2021-28957
 Resolves: rhbz#1941534
