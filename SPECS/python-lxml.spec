@@ -1,8 +1,8 @@
 %global modname lxml
 
 Name:           python-%{modname}
-Version:        4.6.3
-Release:        5%{?dist}
+Version:        4.6.5
+Release:        1%{?dist}
 Summary:        XML processing library combining libxml2/libxslt with the ElementTree API
 
 # The lxml project is licensed under BSD
@@ -12,9 +12,6 @@ Summary:        XML processing library combining libxml2/libxslt with the Elemen
 License:        BSD and MIT and zlib
 URL:            https://github.com/lxml/lxml
 Source0:        %{pypi_source %{modname}}
-
-# Adapt a test to a behavioural change in libxml2 2.9.11+
-Patch1:         %{url}/commit/852ed1092b.patch
 
 BuildRequires:  gcc
 BuildRequires:  libxml2-devel
@@ -68,6 +65,11 @@ cp -a build/lib.%{python3_platform}-%{python3_version}/* src/
 %{python3_sitearch}/%{modname}-*.egg-info/
 
 %changelog
+* Thu Jan 06 2022 Charalampos Stratakis <cstratak@redhat.com> - 4.6.5-1
+- Update to 4.6.5
+- Fixes CVE-2021-43818
+- Resolves: rhbz#2032569
+
 * Fri Nov 26 2021 Miro Hrončok <mhroncok@redhat.com> - 4.6.3-5
 - Run the tests during build
 - Resolves: rhbz#2026941
