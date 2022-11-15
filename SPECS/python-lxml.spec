@@ -2,7 +2,7 @@
 
 Name:           python-%{modname}
 Version:        4.6.5
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        XML processing library combining libxml2/libxslt with the ElementTree API
 
 # The lxml project is licensed under BSD
@@ -12,6 +12,14 @@ Summary:        XML processing library combining libxml2/libxslt with the Elemen
 License:        BSD and MIT and zlib
 URL:            https://github.com/lxml/lxml
 Source0:        %{pypi_source %{modname}}
+
+# Fix for CVE-2022-2309
+# Resolved upstream:
+# https://github.com/lxml/lxml/commit/86368e9cf70a0ad23cccd5ee32de847149af0c6f
+# https://github.com/lxml/lxml/commit/d01872ccdf7e1e5e825b6c6292b43e7d27ae5fc4
+# https://github.com/lxml/lxml/commit/c742576c105f40fc8b754fcae56fee4aa35840a3
+# Tracking bugzilla: https://bugzilla.redhat.com/show_bug.cgi?id=2107571
+Patch0:         CVE-2022-2309.patch
 
 BuildRequires:  gcc
 BuildRequires:  libxml2-devel
@@ -65,6 +73,10 @@ cp -a build/lib.%{python3_platform}-%{python3_version}/* src/
 %{python3_sitearch}/%{modname}-*.egg-info/
 
 %changelog
+* Wed Jul 27 2022 Charalampos Stratakis <cstratak@redhat.com> - 4.6.5-3
+- Security fix for CVE-2022-2309
+- Resolves: rhbz#2107571
+
 * Tue Feb 08 2022 Tomas Orsava <torsava@redhat.com> - 4.6.5-2
 - Add automatically generated Obsoletes tag with the python39- prefix
   for smoother upgrade from RHEL8
